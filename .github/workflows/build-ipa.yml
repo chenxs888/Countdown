@@ -1,0 +1,49 @@
+name: Build Unsigned IPA (TrollStore)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 查看 Xcode 版本
+        run: xcodebuild -version
+
+      - name: 构建 unsigned Release (arm64)
+        run: |
+          xcodebuild -project Countdown.xcodeproj -scheme Countdown \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: 打包 IPA
+        run: |
+          APP="build/Build/Products/Release-iphoneos/Countdown.app"
+          if [ ! -d "$APP" ]; then
+            echo "构建失败：找不到 $APP"
+            exit 1
+          fi
+          rm -rf Payload Countdown-TrollStore.ipa
+          mkdir -p Payload
+          cp -r "$APP" Payload/
+          zip -qry Countdown-TrollStore.ipa Payload
+          rm -rf Payload
+          echo "IPA 大小："
+          ls -lh Countdown-TrollStore.ipa
+
+      - name: 上传 IPA 成品
+        uses: actions/upload-artifact@v4
+        with:
+          name: Countdown-TrollStore-ipa
+          path: Countdown-TrollStore.ipa
+          retention-days: 90
