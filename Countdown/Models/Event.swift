@@ -28,19 +28,34 @@ struct Event: Identifiable, Codable, Equatable {
     /// 分类（运行时解析，支持自定义）
     var category: Category { CategoryStore.category(withID: categoryID) }
 
-    /// 展示用日期（重复事件自动换算到下一次/最近一次）
+    /// 展示用日期（重复事件自动换算到最近一次：今天或未来）
     var displayDate: Date {
         guard repeatYearly else { return date }
-        let cal = Calendar.current
         let now = Date()
-        var comps = cal.dateComponents([.year, .month, .day], from: date)
-        let nowComps = cal.dateComponents([.year], from: now)
-        comps.year = nowComps.year
-        guard var candidate = cal.date(from: comps) else { return date }
-        if candidate < cal.startOfDay(for: now) {
-            candidate = cal.date(byAdding: .year, value: 1, to: candidate) ?? candidate
+
+        if isLunar {
+            // 农历每年重复：按农历年向前推进到最近一次（今天或未来）
+            let lunar = Calendar(identifier: .chinese)
+            let today = Calendar.current.startOfDay(for: now)
+            var candidate = date
+            var step = 0
+            while lunar.startOfDay(for: candidate) < today && step < 400 {
+                candidate = lunar.date(byAdding: .year, value: 1, to: candidate) ?? candidate
+                step += 1
+            }
+            return candidate
+        } else {
+            // 公历每年重复：取今年同月同日，已过则推到明年
+            let cal = Calendar.current
+            var comps = cal.dateComponents([.year, .month, .day], from: date)
+            let nowComps = cal.dateComponents([.year], from: now)
+            comps.year = nowComps.year
+            guard var candidate = cal.date(from: comps) else { return date }
+            if candidate < cal.startOfDay(for: now) {
+                candidate = cal.date(byAdding: .year, value: 1, to: candidate) ?? candidate
+            }
+            return candidate
         }
-        return candidate
     }
 
     /// 天数差：正数 = 未来（倒数），负数 = 过去（正数纪念日）

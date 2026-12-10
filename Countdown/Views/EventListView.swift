@@ -61,6 +61,12 @@ struct EventListView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
+                        Picker("排序", selection: $sortMode) {
+                            ForEach(EventStore.SortMode.allCases) { m in
+                                Text(m.rawValue).tag(m)
+                            }
+                        }
+                        Divider()
                         Button { showCategories = true } label: {
                             Label("分类管理", systemImage: "square.grid.2x2")
                         }
@@ -141,25 +147,6 @@ struct EventListView: View {
             }
         }
         .listStyle(.insetGrouped)
-        .toolbar {
-            ToolbarItem(placement: .bottomBar) {
-                HStack {
-                    Menu {
-                        Picker("排序", selection: $sortMode) {
-                            ForEach(EventStore.SortMode.allCases) { m in
-                                Text(m.rawValue).tag(m)
-                            }
-                        }
-                    } label: {
-                        Label("排序", systemImage: "arrow.up.arrow.down")
-                    }
-                    Spacer()
-                    Text("共 \(store.events.count) 个纪念日")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
     }
 
     private var emptyView: some View {
@@ -196,7 +183,9 @@ struct FeaturedCardView: View {
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
 
-            Text(event.isCountdown ? "天后 · \(event.subtitle)" : "天前 · 已经过去")
+            Text(event.dayDifference == 0
+                 ? event.subtitle
+                 : (event.isCountdown ? "还剩 \(event.displayCount) 天" : "已经 \(event.displayCount) 天"))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 

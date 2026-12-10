@@ -59,7 +59,7 @@ struct EventRowView: View {
                     .foregroundColor(event.category.color)
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
-                Text(event.isCountdown ? "天" : "天前")
+                Text(event.dayDifference == 0 ? "今天" : (event.isCountdown ? "天" : "天前"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }

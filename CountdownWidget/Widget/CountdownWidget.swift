@@ -70,7 +70,7 @@ struct CountdownWidgetEntryView: View {
                     .font(.system(size: 46, weight: .heavy, design: .rounded))
                     .foregroundColor(e.category.color)
                     .minimumScaleFactor(0.5)
-                Text(e.isCountdown ? "天" : "天前")
+                Text(e.dayDifference == 0 ? "今天" : (e.isCountdown ? "天" : "天前"))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             } else {
@@ -107,7 +107,7 @@ struct CountdownWidgetEntryView: View {
                     Text("\(e.displayCount)")
                         .font(.system(size: 40, weight: .heavy, design: .rounded))
                         .foregroundColor(e.category.color)
-                    Text(e.isCountdown ? "天" : "天前")
+                    Text(e.dayDifference == 0 ? "今天" : (e.isCountdown ? "天" : "天前"))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -136,7 +136,7 @@ struct CountdownWidgetEntryView: View {
                     .font(.system(size: 76, weight: .heavy, design: .rounded))
                     .foregroundColor(e.category.color)
                     .minimumScaleFactor(0.5)
-                Text(e.isCountdown ? "天 · \(e.subtitle)" : "天前 · 已经过去")
+                Text(e.dayDifference == 0 ? e.subtitle : (e.isCountdown ? "还剩 \(e.displayCount) 天" : "已经 \(e.displayCount) 天"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)

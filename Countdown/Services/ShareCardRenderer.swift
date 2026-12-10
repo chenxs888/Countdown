@@ -25,7 +25,7 @@ struct ShareCardView: View {
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
 
-                Text(event.isCountdown ? "天" : "天")
+                Text(event.dayDifference == 0 ? "今天" : "天")
                     .font(.headline)
                     .foregroundColor(.secondary)
 
