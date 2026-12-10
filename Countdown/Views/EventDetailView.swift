@@ -31,6 +31,14 @@ struct EventDetailView: View {
                         .font(.headline)
                         .foregroundStyle(.secondary)
 
+                    if event.isCountdown && event.dayDifference >= 0 {
+                        TimelineView(.periodic(from: .now, by: 1)) { context in
+                            Text(remainingText(at: context.date))
+                                .font(.system(.subheadline, design: .monospaced))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+
                     Text(LunarFormatter.eventDateString(event))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
@@ -126,6 +134,16 @@ struct EventDetailView: View {
                 store.delete(event)
             }
         }
+    }
+
+    private func remainingText(at now: Date) -> String {
+        let cal = Calendar.current
+        let c = cal.dateComponents([.day, .hour, .minute, .second], from: now, to: event.displayDate)
+        let d = max(0, c.day ?? 0)
+        let h = max(0, c.hour ?? 0)
+        let m = max(0, c.minute ?? 0)
+        let s = max(0, c.second ?? 0)
+        return d > 0 ? String(format: "%d天 %02d:%02d:%02d", d, h, m, s) : String(format: "%02d:%02d:%02d", h, m, s)
     }
 
     private var remindText: String {

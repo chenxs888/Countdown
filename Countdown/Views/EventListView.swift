@@ -6,6 +6,9 @@ struct EventListView: View {
     @State private var editingEvent: Event?
     @State private var showCategories = false
     @State private var showSettings = false
+    @State private var showCalendar = false
+    @State private var showStats = false
+    @State private var showHistory = false
     @State private var searchText = ""
     @State private var sortMode: EventStore.SortMode = .date
 
@@ -67,6 +70,16 @@ struct EventListView: View {
                             }
                         }
                         Divider()
+                        Button { showCalendar = true } label: {
+                            Label("日历", systemImage: "calendar")
+                        }
+                        Button { showStats = true } label: {
+                            Label("统计", systemImage: "chart.pie")
+                        }
+                        Button { showHistory = true } label: {
+                            Label("历史上的今天", systemImage: "clock.arrow.circlepath")
+                        }
+                        Divider()
                         Button { showCategories = true } label: {
                             Label("分类管理", systemImage: "square.grid.2x2")
                         }
@@ -94,6 +107,15 @@ struct EventListView: View {
             }
             .sheet(isPresented: $showSettings) {
                 SettingsView()
+            }
+            .sheet(isPresented: $showCalendar) {
+                CalendarView()
+            }
+            .sheet(isPresented: $showStats) {
+                StatsView()
+            }
+            .sheet(isPresented: $showHistory) {
+                HistoryView()
             }
         }
     }

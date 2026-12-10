@@ -10,9 +10,18 @@ struct SettingsView: View {
     @State private var importText = ""
     @State private var importResult = ""
 
+    @ObservedObject private var auth = AuthManager.shared
+
     var body: some View {
         NavigationStack {
             Form {
+                Section("隐私") {
+                    Toggle("Face ID / 密码锁", isOn: $auth.isLockEnabled)
+                    Text("开启后，每次进入 App 需通过 Face ID / Touch ID 或设备密码验证。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
                 Section("数据备份") {
                     Button {
                         if let url = ExportService.temporaryFile(store: store) {
